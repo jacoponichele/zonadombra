@@ -1,6 +1,8 @@
 # Zona d'Ombra – sito
 
 Vetrina di **Zona d'Ombra** (Independent sport writing, est. 2026).
+
+Anteprima: https://zonadombra.jacoponichele.workers.dev
 Gli articoli si scrivono e si pubblicano su [Substack](https://zonadombra.substack.com): il sito li riprende da solo.
 
 ## Come funziona
