@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zona d'ombra app</title>
+<meta name="claude:search" content="App di lettura per una rivista sportiva indipendente in stile quotidiano online, su fondo nero con copertine in bicromia e titoli in fasce di colore inclinate. Prima pagina con apertura, sezioni per sport, ricerca, pagina articolo con foto, schemi e citazioni, e pagina manifesto. Gli articoli arrivano da una newsletter Substack. Simile a un'app news o a un magazine digitale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: independent sport writing, notturno e netto come il profilo Instagram
+   IDEA: il feed IG diventato giornale: copertine in bicromia e titoli su fasce di colore storte, come etichette incollate
+   PICTURE: la copertina d'apertura a tutta larghezza con il titolo in fasce inclinate del suo colore
+   COLOUR and TYPE: dalle guidelines ZO: nero, bianco, giallo acido, lilla, rosa, oliva; Times (Tinos) bold maiuscolo per fasce e lockup, Times regular per leggere, grottesco stretto (Inter Tight al posto di Neue Haas) per i titoli
+   LAYOUT: testata, apertura + colonna, griglia di copertine, articolo in colonna di lettura, manifesto */
+:root{color-scheme:dark;--bg:#0b0b0b;--ink:#f2f0ea;--mute:#9d9a93;--line:#2a2a2a;--card:#151515;--c:#f5a8e6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Tinos,'Times New Roman',Times,serif;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.lab{font-family:Tinos,'Times New Roman',Times,serif;font-weight:700;text-transform:uppercase;letter-spacing:-.035em}
+.band{display:inline;background:var(--c);color:#111;padding:.02em .24em;box-decoration-break:clone;-webkit-box-decoration-break:clone;line-height:1.32}
+:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:9;background:rgba(11,11,11,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;padding:14px max(4vw,16px) 0;display:flex;align-items:end;justify-content:space-between;gap:16px}
+.mast{display:block;width:min(400px,60vw);padding-bottom:4px}
+.mast img{filter:invert(1)}
+.tag{font-size:12px;line-height:1.15;text-align:right;color:var(--ink);padding-bottom:3px}
+.nav{max-width:1240px;margin:0 auto;padding:6px max(4vw,16px) 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav a{flex:none;font:600 14px/1 'Inter Tight',sans-serif;text-decoration:none;color:var(--mute);padding:13px 11px 12px;border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center}
+.nav a:hover{color:var(--ink)}
+.nav a.on{color:var(--ink);border-color:var(--ink)}
+.hd-r{display:flex;align-items:center;gap:16px;padding-bottom:2px}
+.sub-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;background:#f5a8e6;color:#111;text-decoration:none;font:700 14px/1 'Inter Tight',sans-serif;flex:none}
+.sub-btn:hover{background:#fff}
+@media(max-width:640px){.tag{display:none}.mast{width:78vw}.sub-btn{min-height:36px;padding:0 12px;font-size:13px}}
+</style>
+<header class="top">
+  <div class="in">
+    <div class="hd-date" id="today"></div>
+    <a class="mast" href="#home"><img src="wordmark.png" alt="ZONA D'OMBRA" width="1100" height="72"></a>
+    <div class="tag lab">Independent sport writing<br>Est. 2026</div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 40px}
+.load{padding:80px 0;text-align:center;font:500 15px/1.4 'Inter Tight',sans-serif;color:var(--mute)}
+.lead{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,2.6vw,36px)}
+.hero{position:relative;display:block;text-decoration:none;background:var(--card);overflow:hidden}
+.hero img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .5s}
+.hero:hover img{transform:scale(1.02)}
+.hero .ttl{position:absolute;left:clamp(12px,2.4vw,28px);right:clamp(12px,5vw,90px);bottom:clamp(14px,2.6vw,30px);font-size:clamp(26px,3.9vw,48px);transform:rotate(-3deg);transform-origin:left bottom}
+.lead-meta{margin-top:14px}
+.dek{font-size:21px;line-height:1.35;color:#d3d0c9;margin:0 0 10px;max-width:60ch}
+.by{font:500 13.5px/1.4 'Inter Tight',sans-serif;color:var(--mute)}
+.by b{color:var(--ink);font-weight:700}
+.kick{display:inline-block;font-size:12.5px;margin:0 0 9px;transform:rotate(-2deg)}
+.side{display:grid;gap:18px;align-content:start}
+.mini{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;text-decoration:none;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.mini:last-child{border:0;padding-bottom:0}
+.mini img{width:120px;aspect-ratio:1;object-fit:cover}
+.mini h3{font:700 19px/1.15 'Inter Tight',sans-serif;letter-spacing:-.015em;margin:0 0 6px}
+.mini:hover h3,.card:hover h2{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:4px}
+@media(max-width:820px){.lead{grid-template-columns:1fr}}
+</style>
+<main id="view"><p class="load">Caricamento degli articoli…</p></main>
+
+<style>
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin:48px 0 0;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.sec-h h2{margin:0;font-size:clamp(22px,3vw,30px)}
+.find{width:min(320px,100%);height:44px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:16px 'Inter Tight',sans-serif;padding:0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px clamp(18px,2.4vw,30px);padding-top:28px}
+.card{text-decoration:none;display:block}
+.card .im{position:relative;overflow:hidden;background:var(--card);margin-bottom:12px}
+.card img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.card .kick{position:absolute;left:10px;bottom:4px;margin:0}
+.card h2{font:700 21px/1.14 'Inter Tight',sans-serif;letter-spacing:-.018em;margin:0 0 7px;text-wrap:balance}
+.card p{margin:0 0 8px;color:#bdbab3;font-size:16px;line-height:1.42}
+.empty{color:var(--mute);font:500 15px 'Inter Tight',sans-serif;padding:24px 0}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+
+<style>
+.art-hero{position:relative;max-width:1100px;margin:0 auto}
+.art-hero img{width:auto;max-width:100%;max-height:78vh;margin:0 auto;background:var(--card)}
+.art-t{font:800 clamp(32px,5vw,50px)/1.06 'Inter Tight',sans-serif;letter-spacing:-.025em;margin:32px 0 0;text-wrap:balance}
+.art{max-width:700px;margin:0 auto}
+.back{font:600 14px/1 'Inter Tight',sans-serif;text-decoration:none;color:var(--mute);display:inline-flex;align-items:center;min-height:44px;margin-bottom:10px}
+.back:hover{color:var(--ink)}
+.art .dek{font-size:23px;margin:14px 0 20px}
+.art .by{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:30px}
+.body{font-size:20px;line-height:1.6;color:#ebe8e1}
+.body p{margin:0 0 1.05em}
+.body a{text-decoration-color:var(--c);text-underline-offset:3px}
+.body h2,.body h3,.body h4{font-family:'Inter Tight',sans-serif;letter-spacing:-.018em;line-height:1.18;color:var(--ink);margin:1.7em 0 .6em}
+.body h2{font-size:27px}.body h3{font-size:23px}.body h4{font-size:20px}
+.body h2 strong,.body h3 strong{font-weight:800}
+.body figure{margin:1.6em 0}
+.body figure img{width:100%;background:var(--card)}
+.body figcaption{font:400 14px/1.45 'Inter Tight',sans-serif;color:var(--mute);margin-top:8px}
+.body blockquote{margin:1.4em 0;padding:2px 0 2px 20px;border-left:4px solid var(--c);font-style:italic}
+.body hr{border:0;height:1px;background:var(--line);margin:2em 0}
+.body ul,.body ol{padding-left:1.2em}.body li{margin-bottom:.4em}
+.body mark{background:var(--c);color:#0b0b0b;padding:0 .15em}
+.body sup.fna{font:700 12px 'Inter Tight',sans-serif;color:var(--c);margin-left:1px}
+.body .tw{font-style:normal;border:1px solid var(--line);border-left:4px solid var(--c);background:var(--card);padding:14px 18px;display:grid;gap:6px;font:400 16px/1.5 'Inter Tight',sans-serif}
+.tw-h{color:var(--mute)}.tw-h b{color:var(--ink)}
+.tw-b{white-space:pre-line}
+.tw a{font-weight:600;font-size:14px}
+.emb{display:grid;gap:2px;text-decoration:none!important;border:1px solid var(--line);background:var(--card);padding:14px 18px;margin:1.2em 0;font-family:'Inter Tight',sans-serif}
+.emb:hover{border-color:var(--c)}
+.emb-k{font-size:12.5px;font-weight:700;color:var(--c);text-transform:uppercase}
+.emb-t{font-size:17px;font-weight:700;color:var(--ink)}
+.emb-x{font-size:14px;color:var(--mute);line-height:1.4}
+.fn{display:grid;grid-template-columns:28px minmax(0,1fr);font-size:15px;line-height:1.5;color:#bdbab3;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.fn p{margin:0}.fn-n{font:700 13px 'Inter Tight',sans-serif;color:var(--c)}
+.foot{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:center;border-top:2px solid var(--ink);margin-top:40px;padding-top:18px;font:500 15px/1.4 'Inter Tight',sans-serif}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:var(--c);color:#0b0b0b;text-decoration:none;font:700 14px/1 'Inter Tight',sans-serif}
+.next{text-decoration:none;color:var(--mute)}.next b{color:var(--ink)}
+</style>
+
+<style>
+.subbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:center;background:var(--c,#f5a8e6);color:#111;padding:clamp(18px,3vw,30px);margin:2em 0}
+.subbox h3,.body .subbox h3{margin:0 0 6px;font:700 clamp(20px,2.6vw,28px)/1.05 Tinos,'Times New Roman',serif;letter-spacing:-.035em;text-transform:uppercase;color:#111}
+.subbox p{margin:0;font:500 16px/1.45 'Inter Tight',sans-serif;color:#222}
+.subbox .acts{display:flex;flex-wrap:wrap;gap:10px}
+.subbox a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;text-decoration:none!important;font:700 14px/1 'Inter Tight',sans-serif}
+.subbox a.p{background:#111;color:#f2f0ea}.subbox a.s{border:2px solid #111;color:#111}
+@media(max-width:640px){.subbox{grid-template-columns:1fr}}
+.srcl{color:var(--ink)!important;text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:3px}
+</style>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+.tb{height:44px;padding:0 16px;background:transparent;border:1px solid var(--ink);color:var(--ink);font:600 14px/1 'Inter Tight',sans-serif;cursor:pointer;text-transform:uppercase;letter-spacing:.02em}
+.tb[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+.tb b{font-weight:700}
+.tools .find{margin-left:auto}
+.panel{border-bottom:1px solid var(--line);padding:22px 0 24px;display:grid;gap:14px}
+.panel[hidden]{display:none}
+.ph{font:600 12.5px 'Inter Tight',sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px 'Inter Tight',sans-serif;cursor:pointer}
+.chip span{color:var(--mute);font-weight:500;margin-left:4px}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip.on span{color:var(--bg)}
+.clr{justify-self:start;background:none;border:0;color:var(--mute);font:500 14px 'Inter Tight',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0 0}
+@media(max-width:760px){.tools .find{margin-left:0;width:100%;order:3}.tb{flex:1 1 0;padding:0 12px}}
+</style>
+
+<style>
+.hd-date{display:none}
+.l-left,.l-under{display:none}
+.rail{display:none}
+.sec2{display:block;text-decoration:none;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.sec2:last-child{border:0;margin:0;padding:0}
+.sec2 img{width:100%;aspect-ratio:16/10;object-fit:cover;margin-bottom:12px}
+.sec2 h3{font:700 22px/1.14 'Inter Tight',sans-serif;letter-spacing:-.018em;margin:0 0 6px;text-wrap:balance}
+.sec2 p{margin:0 0 8px;color:#bdbab3;font-size:16px;line-height:1.4}
+.sec2:hover h3{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:4px}
+@media(min-width:1100px){
+  .top .in,.nav,main,.sitefoot{max-width:1440px}
+  .top .in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:18px}
+  .hd-date{display:block;font:500 13px 'Inter Tight',sans-serif;color:var(--mute)}
+  .mast{width:min(520px,34vw);justify-self:center;padding:0}
+  .tag{justify-self:end}
+  .nav{justify-content:center;border-top:1px solid var(--line);margin-top:14px;padding-top:0}
+  .lead{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);grid-template-areas:"left main side";gap:32px}
+  .l-main{grid-area:main}.l-left{grid-area:left;display:block;border-right:1px solid var(--line);padding-right:28px}
+  .side{grid-area:side;border-left:1px solid var(--line);padding-left:28px}
+  .hero img{aspect-ratio:16/10}
+  .l-under{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+  .mini{grid-template-columns:96px minmax(0,1fr)}.mini img{width:96px}.mini h3{font-size:17px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .art-hero{max-width:1240px}
+  .art-grid{display:grid;grid-template-columns:minmax(0,1fr) 700px minmax(0,1fr);gap:48px;max-width:1440px;margin:0 auto}
+  .art-grid .art{grid-column:2;margin:0}
+  .rail{display:block;grid-column:3;max-width:320px}
+  .rail-in{position:sticky;top:120px;display:grid;gap:28px;padding-top:40px}
+  .r-sub{background:var(--c);color:#111;padding:20px}
+  .r-sub h3{margin:0 0 6px;font-size:22px;line-height:1.05}
+  .r-sub p{margin:0 0 14px;font:500 15px/1.4 'Inter Tight',sans-serif}
+  .r-sub a{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;background:#111;color:#f2f0ea;text-decoration:none;font:700 14px 'Inter Tight',sans-serif}
+  .r-list h3{margin:0 0 12px;font-size:18px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+  .r-list a{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;text-decoration:none;padding:10px 0;border-bottom:1px solid var(--line);font:600 15px/1.25 'Inter Tight',sans-serif}
+  .r-list img{width:64px;aspect-ratio:1;object-fit:cover}
+  .r-list a:hover span{text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:3px}
+  .also{max-width:1240px}
+}
+@media(min-width:1100px) and (max-width:1380px){.art-grid{grid-template-columns:0 700px minmax(0,1fr);gap:40px}}
+@media(min-width:821px) and (max-width:1099px){.lead{grid-template-areas:"main main" "left side";grid-template-columns:1fr 1fr}.l-main{grid-area:main}.l-left{grid-area:left;display:block}.side{grid-area:side}}
+  @media(min-width:1100px){.l-under .sec2{border:0;margin:0;padding:0}}
+</style>
+
+<style>
+.also{max-width:1100px;margin:56px auto 0;border-top:2px solid var(--ink);padding-top:18px}
+.also h2{margin:0;font-size:clamp(22px,3vw,28px)}
+.also .grid{padding-top:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.also .card h2{font-size:19px}.also .card p{font-size:15px}
+@media(max-width:900px){.also .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style>
+.mani{max-width:860px;margin:0 auto;padding:clamp(10px,4vw,40px) 0 30px}
+.mani .wm{width:min(520px,78%);margin:clamp(70px,13vw,130px) auto clamp(120px,22vw,220px);transform:rotate(-24deg)}
+.mani .wm img{filter:invert(1)}
+.mani .wm .lab{text-align:center;font-size:clamp(14px,2.2vw,22px);line-height:1.05;margin-top:8px}
+.mani p{font:700 clamp(22px,3.3vw,34px)/1.2 'Inter Tight',sans-serif;letter-spacing:-.022em;margin:0 0 1em}
+.mani .big{text-transform:uppercase;text-align:center;font-weight:800;margin:1.8em 0 .8em}
+.sitefoot{max-width:1240px;margin:0 auto;padding:26px max(4vw,16px) 50px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;font:500 13px/1.5 'Inter Tight',sans-serif;color:var(--mute)}
+.sitefoot a{color:var(--ink)}
+</style>
+<footer class="sitefoot">
+  <span>Articoli da zonadombra.substack.com. Aggiornato all’11 dicembre 2026, ore 15. Prototipo.</span>
+  <span><a href="https://zonadombra.substack.com" target="_blank" rel="noopener">Iscriviti alla newsletter</a> · <a href="https://www.instagram.com/zonadombra____________________/" target="_blank" rel="noopener">Instagram</a></span>
+</footer>
+
+<template id="mani">
+<section class="mani">
+  <div class="wm"><img src="wordmark.png" alt="ZONA D'OMBRA" width="1100" height="72"><div class="lab">Independent sport writing<br>Est. 2026</div></div>
+  <p>Zona d’Ombra nasce dalla voglia di studiare, condividere, approfondire con emozione le proprie passioni, dal viverle genuinamente senza riuscire a concepire un’esistenza senza di esse.</p>
+  <p>Non vogliamo essere portatori di verità: sono bensì il dubbio, la curiosità e la bellezza il motore che ci spinge in avanti.</p>
+  <p>Questa ricerca necessariamente si affina alla sua massima espressione nel confronto con l’altro, non per questo perdendo di purezza nella sua fondamentale fase apparentemente solitaria, in compagnia di sé stessi. Per questo ci auspichiamo una community in cui tutti si pongono allo stesso livello, in cui il dibattito e la condivisione di idee sono le proprietà immanenti.</p>
+  <p>Il nostro intento è quello di volgere lo sguardo verso le zone d’ombra. Le più facilmente intuibili sono quelle opposte e complementari alla luce, ma sono tutti i luoghi al di là del nostro raggio visivo. Oltre ad esse non vogliamo distogliere l’indagine dalle zone già illuminate, dove il chiaroscuro si manifesta come elemento strutturale, influenzato da direzioni e superfici. Luoghi che, per quanto saturi, meritano comunque la possibilità di un discorso narrativo differente. Perché nessuna narrazione è mai definitiva e ciò che appare stabile contiene sempre al suo interno ciò che lo mette in discussione.</p>
+  <p class="big">Sicuramente decostruire è determinante per Comprendere. Allo stesso modo, però, per noi creare è atto di Amore.</p>
+</section>
+</template>
+
+<script>
+{
+const SUBURL="https://zonadombra.substack.com/subscribe";
+const SECS=[["home","Prima pagina"],["calcio","Calcio"],["basket","Basket"],["motori","Motori"],["culto","Culto"],["metodologia","Metodologia"],["interviste","Interviste"],["barlume","Un barlume di speranza"],["manifesto","Manifesto"]];
+const NAME=Object.fromEntries(SECS);
+const NAV=[["home","Prima pagina"],["interviste","Interviste"],["barlume","Un barlume di speranza"],["manifesto","Manifesto"]];
+const SPORTS=["calcio","basket","motori","culto","metodologia"];
+const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dt=p=>{const[y,m,d]=p.split("-").map(Number);return d+" "+MESI[m-1]+" "+y};
+const min=a=>Math.max(1,Math.round(a.w/220));
+{const d=new Date(),G=["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];document.getElementById("today").textContent=G[d.getDay()]+" "+d.getDate()+" "+MESI[d.getMonth()]+" "+d.getFullYear()}
+const view=document.getElementById("view"),nav=document.getElementById("nav");
+let A=[],BY={},q="",flt=new Set(),ord="new";
+const SORTS=[["new","Più recenti"],["old","Meno recenti"],["short","Lettura breve"],["long","Lettura lunga"]];
+nav.innerHTML=NAV.map(([id,n])=>`<a href="#${["home","manifesto"].includes(id)?id:"sez-"+id}" data-id="${id}">${n}</a>`).join("");
+const sec=a=>a.s.find(s=>s!=="interviste")||a.s[0]||"calcio";
+const kick=(a,cls="")=>`<span class="kick lab ${cls}"><span class="band" style="--c:${a.c}">${esc(NAME[sec(a)]||"")}</span></span>`;
+const by=a=>`<span class="by"><b>${esc(a.a)}</b> · ${dt(a.p)} · ${min(a)} min</span>`;
+const pic=(a,w)=>a.img?`<img src="${a.img}" width="${a.iw}" height="${a.ih}" alt="" loading="${w||"lazy"}">`:"";
+const card=a=>`<a class="card" href="#art-${a.slug}" style="--c:${a.c}"><div class="im">${pic(a)}</div><h2>${esc(a.t)}</h2><p>${esc(a.d)}</p>${by(a)}</a>`;
+const grid=list=>list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<p class="empty">Nessun articolo trovato.</p>`;
+
+const subbox=(t,p,extra="")=>`<aside class="subbox"><div><h3 class="lab">${t}</h3><p>${p}</p></div><div class="acts"><a class="p" href="${SUBURL}" target="_blank" rel="noopener">Iscriviti gratis</a>${extra}</div></aside>`;
+function home(){
+  const L=A[0];
+  view.innerHTML=`<section class="lead">
+    <div class="l-main"><a class="hero" href="#art-${L.slug}" style="--c:${L.c}">${pic(L,"eager")}<span class="ttl lab"><span class="band">${esc(L.t)}</span></span></a>
+      <div class="l-under">${A.slice(7,9).map(a=>`<a class="sec2" href="#art-${a.slug}" style="--c:${a.c}">${pic(a)}${kick(a)}<h3>${esc(a.t)}</h3>${by(a)}</a>`).join("")}</div></div>
+    <div class="l-left">${A.slice(1,3).map(a=>`<a class="sec2" href="#art-${a.slug}" style="--c:${a.c}">${pic(a)}${kick(a)}<h3>${esc(a.t)}</h3><p>${esc(a.d)}</p>${by(a)}</a>`).join("")}</div>
+    <div class="side">${A.slice(3,7).map(a=>`<a class="mini" href="#art-${a.slug}" style="--c:${a.c}">${pic(a)}<div>${kick(a)}<h3>${esc(a.t)}</h3><span class="by"><b>${esc(a.a)}</b> · ${min(a)} min</span></div></a>`).join("")}</div>
+  </section>
+  <div style="--c:#d4d456">${subbox("Seguici su Substack","Tutti i nostri pezzi, gratis, con commenti, note e la community di Zona d’Ombra.",`<a class="s" href="https://zonadombra.substack.com" target="_blank" rel="noopener">Vai su Substack</a>`)}</div>
+  <div class="sec-h" id="tutti"><h2 class="lab">Tutti gli articoli</h2><span class="by" id="cnt"></span></div>
+  <div class="tools">
+    <button type="button" class="tb" id="bF" aria-expanded="false">Filtra<span id="nF"></span></button>
+    <button type="button" class="tb" id="bS" aria-expanded="false">Ordina per: <b id="lS"></b></button>
+    <input class="find" id="find" type="search" placeholder="Cerca titolo o autore" aria-label="Cerca negli articoli" value="${esc(q)}">
+  </div>
+  <div class="panel" id="pF" hidden><div class="ph">Sport</div><div class="chips">${SPORTS.map(s=>`<button type="button" class="chip" data-s="${s}">${esc(NAME[s])} <span>${A.filter(a=>a.s.includes(s)).length}</span></button>`).join("")}</div><button type="button" class="clr" id="clr">Azzera filtri</button></div>
+  <div class="panel" id="pS" hidden><div class="ph">Ordina per</div><div class="chips">${SORTS.map(([k,n])=>`<button type="button" class="chip" data-o="${k}">${n}</button>`).join("")}</div></div>
+  <div id="list"></div>`;
+  const list=document.getElementById("list"),f=document.getElementById("find"),pF=document.getElementById("pF"),pS=document.getElementById("pS"),bF=document.getElementById("bF"),bS=document.getElementById("bS");
+  const tog=(p,b,o,ob)=>{const show=p.hidden;p.hidden=!show;b.setAttribute("aria-expanded",show);o.hidden=true;ob.setAttribute("aria-expanded",false)};
+  bF.onclick=()=>tog(pF,bF,pS,bS);bS.onclick=()=>tog(pS,bS,pF,bF);
+  const draw=()=>{const t=q.trim().toLowerCase();
+    let L=A.filter(a=>(!flt.size||a.s.some(s=>flt.has(s)))&&(!t||(a.t+" "+a.a+" "+a.d).toLowerCase().includes(t)));
+    const cmp={new:(x,y)=>y.p.localeCompare(x.p),old:(x,y)=>x.p.localeCompare(y.p),short:(x,y)=>x.w-y.w,long:(x,y)=>y.w-x.w}[ord];L=[...L].sort(cmp);
+    list.innerHTML=grid(L);document.getElementById("cnt").textContent=L.length+(L.length===1?" articolo":" articoli");
+    document.getElementById("nF").textContent=flt.size?` (${flt.size})`:"";document.getElementById("lS").textContent=SORTS.find(x=>x[0]===ord)[1];
+    for(const c of pF.querySelectorAll(".chip"))c.classList.toggle("on",flt.has(c.dataset.s));
+    for(const c of pS.querySelectorAll(".chip"))c.classList.toggle("on",c.dataset.o===ord);};
+  pF.onclick=e=>{const c=e.target.closest(".chip");if(c){flt.has(c.dataset.s)?flt.delete(c.dataset.s):flt.add(c.dataset.s);draw()}};
+  document.getElementById("clr").onclick=()=>{flt.clear();draw()};
+  pS.onclick=e=>{const c=e.target.closest(".chip");if(c){ord=c.dataset.o;pS.hidden=true;bS.setAttribute("aria-expanded",false);draw()}};
+  f.addEventListener("input",()=>{q=f.value;draw()});draw();
+}
+function section(id){
+  const L=A.filter(a=>a.s.includes(id));
+  view.innerHTML=`<div class="sec-h" style="margin-top:6px"><h2 class="lab">${esc(NAME[id])}</h2><span class="by">${L.length} articoli</span></div>${grid(L)}`;
+}
+function midSub(a){const parts=a.h.split("</p>");if(parts.length<10)return a.h;const k=Math.floor(parts.length*0.45);
+  return parts.slice(0,k).join("</p>")+"</p>"+subbox("Leggi Zona d’Ombra su Substack","Approfondimenti di sport indipendenti, gratis, ogni settimana.")+parts.slice(k).join("</p>")}
+function article(a){
+  const i=A.indexOf(a),nx=A[(i+1)%A.length];
+  view.innerHTML=`<div style="--c:${a.c}">
+    <a class="back" href="#home">← Prima pagina</a>
+    ${a.hi?`<div class="art-hero"><img src="${a.hi}" width="${a.hw}" height="${a.hh}" alt=""></div>`:""}
+    <div class="art-grid"><article class="art">
+      <h1 class="art-t">${esc(a.t)}</h1>
+      ${a.d?`<p class="dek">${esc(a.d)}</p>`:""}
+      <div class="by"><span><b>${esc(a.a)}</b></span><span>${dt(a.p)}</span><span>${min(a)} min di lettura</span>${a.s.map(s=>`<a href="#${SPORTS.includes(s)?"f-":"sez-"}${s}">${esc(NAME[s])}</a>`).join("")}<a class="srcl" href="${esc(a.u)}" target="_blank" rel="noopener">Leggi su Substack</a></div>
+      <div class="body">${midSub(a)}</div>
+      ${subbox("Ti è piaciuto?","Commenta il pezzo e seguici su Substack per non perdere i prossimi.",`<a class="s" href="${esc(a.u)}" target="_blank" rel="noopener">${a.cm?`Commenti (${a.cm})`:"Commenta"} su Substack</a>`)}
+      <div class="foot"><a class="srcl" href="${esc(a.u)}" target="_blank" rel="noopener">Originale su zonadombra.substack.com</a><a class="next" href="#art-${nx.slug}">Prossimo: <b>${esc(nx.t)}</b> →</a></div>
+    </article>
+    <aside class="rail"><div class="rail-in">
+      <div class="r-sub"><h3 class="lab">Seguici su Substack</h3><p>Tutti i pezzi di Zona d’Ombra, gratis, con commenti e community.</p><a href="${SUBURL}" target="_blank" rel="noopener">Iscriviti gratis</a></div>
+      <div class="r-list"><h3 class="lab">Ultimi articoli</h3>${A.filter(x=>x!==a).slice(0,5).map(x=>`<a href="#art-${x.slug}" style="--c:${x.c}">${pic(x)}<span>${esc(x.t)}</span></a>`).join("")}</div>
+    </div></aside></div>
+    ${(()=>{const sh=x=>x.s.filter(v=>a.s.includes(v)).length;const R=A.filter(x=>x!==a).map((x,i)=>[x,sh(x),i]).sort((p,q)=>q[1]-p[1]||p[2]-q[2]).slice(0,4).map(p=>p[0]);
+      return `<section class="also"><h2 class="lab">Leggi anche</h2><div class="grid">${R.map(card).join("")}</div></section>`})()}
+    </div>`;
+}
+function route(){
+  if(!A.length)return;
+  const h=location.hash.slice(1)||"home";let on="home";
+  if(h.startsWith("art-")&&BY[h.slice(4)]){const a=BY[h.slice(4)];article(a);on=a.s.includes("barlume")?"barlume":a.s.includes("interviste")?"interviste":"home"}
+  else if(h==="manifesto"){on="manifesto";view.innerHTML=document.getElementById("mani").innerHTML}
+  else if(h.startsWith("sez-")&&["interviste","barlume"].includes(h.slice(4))){on=h.slice(4);section(on)}
+  else if(h.startsWith("f-")&&SPORTS.includes(h.slice(2))){flt=new Set([h.slice(2)]);home();for(const l of nav.querySelectorAll("a"))l.classList.toggle("on",l.dataset.id==="home");document.getElementById("tutti").scrollIntoView();return}
+  else home();
+  for(const l of nav.querySelectorAll("a"))l.classList.toggle("on",l.dataset.id===on);
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+fetch("articles.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{A=d;for(const a of A)BY[a.slug]=a;route()})
+.catch(()=>{view.innerHTML=`<p class="load">Non sono riuscito a caricare gli articoli. Ricarica la pagina.</p>`});
+}
+</script>
+</body>
+</html>

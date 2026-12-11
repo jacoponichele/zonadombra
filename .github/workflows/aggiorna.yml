@@ -1,0 +1,31 @@
+name: Aggiorna articoli da Substack
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # ogni 30 minuti
+  workflow_dispatch:          # pulsante "Run workflow" per aggiornare a mano
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aggiorna
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install beautifulsoup4 pillow pillow-heif
+      - run: python scripts/build.py
+      - name: Salva le modifiche (Cloudflare pubblica da solo)
+        run: |
+          git config user.name "zonadombra-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add sito config
+          git diff --cached --quiet || git commit -m "Aggiornamento articoli da Substack"
+          git push
