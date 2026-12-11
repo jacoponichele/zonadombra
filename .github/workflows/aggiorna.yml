@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "*/30 * * * *"   # ogni 30 minuti
   workflow_dispatch:          # pulsante "Run workflow" per aggiornare a mano
+  push:                       # quando si cambiano script o sezioni
+    branches: [main]
+    paths: ["scripts/**", "config/sezioni.json", ".github/workflows/**"]
 
 permissions:
   contents: write

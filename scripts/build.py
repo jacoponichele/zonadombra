@@ -27,6 +27,12 @@ def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "zonadombra-sito/1.0"})
     with urllib.request.urlopen(req, timeout=120) as r: return r.read()
 
+# ---------- 0. wordmark (scaricato dal Drive alla prima esecuzione) ----------
+WM = os.path.join(SITO, "wordmark.png")
+if not os.path.exists(WM):
+    open("/tmp/wm.png", "wb").write(get("https://drive.usercontent.google.com/download?id=1BUJmdKjw5TPvTCZA0NcbmxPaytg6ZHtl&export=download&confirm=t"))
+    w = Image.open("/tmp/wm.png").convert("RGBA"); w.crop(w.getbbox()).save(WM)
+
 # ---------- 1. articoli ----------
 A, cur = [], None
 while True:
