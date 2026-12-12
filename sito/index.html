@@ -128,6 +128,15 @@ main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 4
 .foot{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:center;border-top:2px solid var(--ink);margin-top:40px;padding-top:18px;font:500 15px/1.4 'Inter Tight',sans-serif}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:var(--c);color:#0b0b0b;text-decoration:none;font:700 14px/1 'Inter Tight',sans-serif}
 .next{text-decoration:none;color:var(--mute)}.next b{color:var(--ink)}
+.listen{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:14px;min-height:60px;padding:8px 26px 8px 10px;margin:0 0 30px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:600 16px/1 'Inter Tight',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.listen:hover{border-color:var(--c)}
+.listen .pb{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--c);transition:width .4s linear}
+.listen .ic{flex:none;width:42px;height:42px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+.listen .ic svg{width:16px;height:16px;fill:#0b0b0b}
+.listen .sep{color:var(--mute);font-weight:400}
+.listen .tm{font-variant-numeric:tabular-nums;color:var(--mute)}
+.listen[hidden]{display:none}
+.body .reading{box-shadow:-14px 0 0 -10px var(--c)}
 </style>
 
 <style>
@@ -309,6 +318,7 @@ function article(a){
       <h1 class="art-t">${esc(a.t)}</h1>
       ${a.d?`<p class="dek">${esc(a.d)}</p>`:""}
       <div class="by"><span><b>${esc(a.a)}</b></span><span>${dt(a.p)}</span><span>${min(a)} min di lettura</span>${a.s.map(s=>`<a href="#${SPORTS.includes(s)?"f-":"sez-"}${s}">${esc(NAME[s])}</a>`).join("")}<a class="srcl" href="${esc(a.u)}" target="_blank" rel="noopener">Leggi su Substack</a></div>
+      <button class="listen" id="listen" type="button" hidden aria-label="Ascolta l'articolo"><span class="ic"></span><span class="lb">Ascolta l'articolo</span><span class="sep">|</span><span class="tm"></span><span class="pb"></span></button>
       <div class="body">${midSub(a)}</div>
       ${subbox("Ti è piaciuto?","Commenta il pezzo e seguici su Substack per non perdere i prossimi.",`<a class="s" href="${esc(a.u)}" target="_blank" rel="noopener">${a.cm?`Commenti (${a.cm})`:"Commenta"} su Substack</a>`)}
       <div class="foot"><a class="srcl" href="${esc(a.u)}" target="_blank" rel="noopener">Originale su zonadombra.substack.com</a><a class="next" href="#art-${nx.slug}">Prossimo: <b>${esc(nx.t)}</b> →</a></div>
@@ -321,10 +331,54 @@ function article(a){
       return `<section class="also"><h2 class="lab">Leggi anche</h2><div class="grid">${R.map(card).join("")}</div></section>`})()}
     </div>`;
 }
+/* ---------- Ascolta l'articolo ----------
+   Se l'articolo ha un audio vero (campo "au" in articles.json) usa quello,
+   altrimenti fa leggere il testo alla voce del dispositivo. */
+const ICP='<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg>',ICS='<svg viewBox="0 0 16 16"><path d="M3.5 2.5h3.2v11H3.5zm5.8 0h3.2v11H9.3z"/></svg>';
+const mmss=x=>{x=Math.max(0,Math.round(x));return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")};
+let stopListen=()=>{};
+function voceIT(){const V=speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang));
+  const sc=v=>(/premium|enhanced|neural|natural|online/i.test(v.name)?4:0)+(/google|alice|federica|emma|luca|elsa|isabella|diego|giorgio/i.test(v.name)?2:0)+(v.localService?0:1);
+  return V.sort((x,y)=>sc(y)-sc(x))[0]}
+function listen(a){
+  const b=document.getElementById("listen");if(!b)return;
+  const ic=b.querySelector(".ic"),tm=b.querySelector(".tm"),lb=b.querySelector(".lb"),pb=b.querySelector(".pb");
+  const ui=(on,left,frac)=>{ic.innerHTML=on?ICS:ICP;lb.textContent=on?"In ascolto":"Ascolta l'articolo";tm.textContent=mmss(left);pb.style.width=(frac*100)+"%";b.setAttribute("aria-pressed",on)};
+  if(a.au){ /* audio vero */
+    const au=new Audio(a.au);au.preload="metadata";b.hidden=false;ui(false,a.ad||0,0);
+    au.addEventListener("loadedmetadata",()=>ui(false,au.duration,0));
+    au.addEventListener("timeupdate",()=>ui(!au.paused,au.duration-au.currentTime,au.currentTime/au.duration));
+    au.addEventListener("ended",()=>ui(false,au.duration,0));
+    b.onclick=()=>au.paused?au.play():au.pause();au.addEventListener("pause",()=>ui(false,au.duration-au.currentTime,au.currentTime/au.duration));
+    stopListen=()=>au.pause();return}
+  if(!("speechSynthesis" in window))return;
+  const body=view.querySelector(".body");
+  const els=[...body.querySelectorAll("p,h2,h3,h4,li,blockquote")].filter(e=>!e.closest(".subbox,.fn,.emb,.tw,figure")&&!(e.tagName==="P"&&e.closest("li,blockquote")));
+  const pezzi=[];const add=(t,el)=>{t=t.replace(/\s+/g," ").trim();if(!t)return;
+    for(const f of t.match(/[^.!?…]+[.!?…»"”]*\s*/g)||[t]){const l=pezzi[pezzi.length-1];
+      if(l&&l.el===el&&l.t.length+f.length<220)l.t+=f;else pezzi.push({t:f,el})}};
+  add(a.t+".",null);if(a.d)add(a.d,null);for(const e of els)add(e.textContent,e);
+  const tot=pezzi.reduce((n,x)=>n+x.t.length,0),CPS=14.5; /* caratteri al secondo, circa */
+  let i=0,on=false,fatti=0;
+  const fine=()=>{on=false;i=0;fatti=0;speechSynthesis.cancel();body.querySelector(".reading")?.classList.remove("reading");ui(false,tot/CPS,0)};
+  const parla=()=>{if(!on)return;if(i>=pezzi.length)return fine();
+    const x=pezzi[i],u=new SpeechSynthesisUtterance(x.t),v=voceIT();u.lang="it-IT";if(v)u.voice=v;
+    body.querySelector(".reading")?.classList.remove("reading");x.el?.classList.add("reading");
+    u.onend=()=>{if(!on)return;fatti+=x.t.length;i++;ui(true,(tot-fatti)/CPS,fatti/tot);parla()};
+    u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")fine()};
+    speechSynthesis.speak(u)};
+  b.hidden=false;ui(false,tot/CPS,0);
+  b.onclick=()=>{if(on){on=false;speechSynthesis.cancel();ui(false,(tot-fatti)/CPS,fatti/tot)}
+    else{on=true;speechSynthesis.cancel();ui(true,(tot-fatti)/CPS,fatti/tot);parla()}};
+  stopListen=()=>{on=false;speechSynthesis.cancel()};
+}
+if("speechSynthesis" in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}
+window.addEventListener("pagehide",()=>stopListen());
+
 function route(){
-  if(!A.length)return;
+  if(!A.length)return;stopListen();stopListen=()=>{};
   const h=location.hash.slice(1)||"home";let on="home";
-  if(h.startsWith("art-")&&BY[h.slice(4)]){const a=BY[h.slice(4)];article(a);on=a.s.includes("barlume")?"barlume":a.s.includes("interviste")?"interviste":"home"}
+  if(h.startsWith("art-")&&BY[h.slice(4)]){const a=BY[h.slice(4)];article(a);listen(a);on=a.s.includes("barlume")?"barlume":a.s.includes("interviste")?"interviste":"home"}
   else if(h==="manifesto"){on="manifesto";view.innerHTML=document.getElementById("mani").innerHTML}
   else if(h.startsWith("sez-")&&["interviste","barlume"].includes(h.slice(4))){on=h.slice(4);section(on)}
   else if(h.startsWith("f-")&&SPORTS.includes(h.slice(2))){flt=new Set([h.slice(2)]);home();for(const l of nav.querySelectorAll("a"))l.classList.toggle("on",l.dataset.id==="home");document.getElementById("tutti").scrollIntoView();return}
