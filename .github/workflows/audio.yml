@@ -1,0 +1,45 @@
+name: Genera audio (voce gratuita Piper)
+
+on:
+  workflow_dispatch:
+    inputs:
+      articoli:
+        description: "Slug degli articoli separati da spazio (vuoto = tutti quelli senza audio)"
+        required: false
+        default: ""
+      voce:
+        description: "Voce Piper (es. it_IT-paola-medium, it_IT-riccardo-x_low)"
+        required: false
+        default: "it_IT-paola-medium"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aggiorna
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install piper-tts beautifulsoup4
+      - name: Scarica la voce
+        run: |
+          V="${{ github.event.inputs.voce }}"
+          L=$(echo "$V" | cut -d- -f1); N=$(echo "$V" | cut -d- -f2); Q=$(echo "$V" | cut -d- -f3)
+          B="https://huggingface.co/rhasspy/piper-voices/resolve/main/${L%%_*}/$L/$N/$Q/$V"
+          curl -sSfL -o voce.onnx "$B.onnx" && curl -sSfL -o voce.onnx.json "$B.onnx.json"
+      - run: python scripts/audio.py voce.onnx ${{ github.event.inputs.articoli }}
+      - name: Salva gli audio (Cloudflare pubblica da solo)
+        run: |
+          git config user.name "zonadombra-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add sito
+          git diff --cached --quiet || git commit -m "Audio generati con Piper"
+          git push
