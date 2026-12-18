@@ -130,6 +130,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 4
 .next{text-decoration:none;color:var(--mute)}.next b{color:var(--ink)}
 .player{margin:0 0 30px}
 .player[hidden]{display:none}
+.hint{font:500 13.5px/1.4 'Inter Tight',sans-serif;color:var(--mute);margin:8px 0 0}.hint[hidden]{display:none}
 .listen{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:14px;min-height:60px;padding:8px 26px 8px 10px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:600 16px/1 'Inter Tight',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .listen:hover{border-color:var(--c)}
 .listen[hidden]{display:none}
@@ -348,6 +349,7 @@ function article(a){
           <span class="t1">00:00</span>
           <span class="vol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" stroke-linecap="round"/></svg><input class="vr" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"></span>
         </div>
+        <p class="hint" id="hint" hidden>Non senti niente? Su iPhone togli la modalità silenziosa (tasto laterale) e alza il volume.</p>
       </div>
       <div class="body">${midSub(a)}</div>
       ${subbox("Ti è piaciuto?","Commenta il pezzo e seguici su Substack per non perdere i prossimi.",`<a class="s" href="${esc(a.u)}" target="_blank" rel="noopener">${a.cm?`Commenti (${a.cm})`:"Commenta"} su Substack</a>`)}
@@ -388,10 +390,10 @@ function motoreVoce(a,agg){
       if(l&&l.el===el&&l.t.length+f.length<140)l.t+=f;else P.push({t:f,el})}};
   add(a.t+".",null);if(a.d)add(a.d,null);for(const e of els)add(e.textContent,e);
   let c=0;for(const x of P){x.s=c;c+=x.t.length}
-  const CPS=14.5,tot=c;let i=0,t0=0,gen=0,volume=1,timer=0;
+  const CPS=14.5,tot=c;let i=0,t0=0,gen=0,volume=1,timer=0,partito=false;
   const m={dur:tot/CPS,on:false,
     pos:()=>{if(i>=P.length)return m.dur;const x=P[i];const dentro=m.on?Math.min(x.t.length,(performance.now()-t0)/1000*CPS):0;return (x.s+dentro)/CPS},
-    play:()=>{m.on=true;parla();clearInterval(timer);timer=setInterval(agg,250);agg()},
+    play:()=>{m.on=true;parla();if(!partito)setTimeout(()=>{if(m.on&&!partito){const h=document.getElementById('hint');if(h)h.hidden=false}},2500);clearInterval(timer);timer=setInterval(agg,250);agg()},
     pause:()=>{m.on=false;gen++;speechSynthesis.cancel();clearInterval(timer);agg()},
     seek:(t,dir=0)=>{const ch=Math.max(0,Math.min(tot-1,t*CPS)),ora=m.pos()*CPS;let k=P.findIndex(x=>x.s+x.t.length>ch);if(k<0)k=P.length-1;
       if(dir>0&&k<=i)k=Math.min(P.length-1,i+1);
@@ -401,11 +403,13 @@ function motoreVoce(a,agg){
     stop:()=>{m.on=false;gen++;speechSynthesis.cancel();clearInterval(timer);segna(true)}};
   const segna=off=>{body.querySelector(".reading")?.classList.remove("reading");if(!off&&P[i]&&P[i].el)P[i].el.classList.add("reading")};
   function parla(){
-    const g=++gen;speechSynthesis.cancel();
+    const g=++gen,occupato=speechSynthesis.speaking||speechSynthesis.pending;
+    if(occupato){speechSynthesis.cancel();setTimeout(()=>{if(g===gen)vai(g)},60)}else vai(g)}
+  function vai(g){
     if(i>=P.length){m.on=false;i=0;clearInterval(timer);segna(true);agg();return}
     const x=P[i],u=new SpeechSynthesisUtterance(x.t),v=voceIT();u.lang="it-IT";if(v)u.voice=v;u.volume=volume;
     segna();
-    u.onstart=()=>{if(g===gen)t0=performance.now()};
+    u.onstart=()=>{partito=true;if(g===gen)t0=performance.now()};
     u.onend=()=>{if(g!==gen||!m.on)return;i++;t0=performance.now();parla()};
     u.onerror=e=>{if(g!==gen)return;if(e.error!=="interrupted"&&e.error!=="canceled"){m.on=false;clearInterval(timer);agg()}};
     t0=performance.now();speechSynthesis.speak(u)}
