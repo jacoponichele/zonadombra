@@ -48,8 +48,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: audio-*
-          path: sito/audio
+          path: nuovi
           merge-multiple: true
+      - name: Sostituisci gli audio con quelli nuovi
+        run: mkdir -p sito/audio && if ls nuovi/*.mp3 >/dev/null 2>&1; then cp -f nuovi/*.mp3 sito/audio/; fi; rm -rf nuovi
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: python scripts/audio.py --json
       - name: Salva gli audio (Cloudflare pubblica da solo)
