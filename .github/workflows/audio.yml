@@ -29,11 +29,11 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
       - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu torch kokoro soundfile beautifulsoup4
-      - run: python scripts/audio.py --shard ${{ matrix.shard }} --of 6 ${{ github.event.inputs.rifai_tutti == 'true' && '--tutti' || '' }} ${{ github.event.inputs.articoli }}
+      - run: python scripts/audio.py --shard ${{ matrix.shard }} --of 6 --out nuovi ${{ github.event.inputs.rifai_tutti == 'true' && '--tutti' || '' }} ${{ github.event.inputs.articoli }}
       - uses: actions/upload-artifact@v4
         with:
           name: audio-${{ matrix.shard }}
-          path: sito/audio/*.mp3
+          path: nuovi/*.mp3
           if-no-files-found: ignore
           retention-days: 2
 

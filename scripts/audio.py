@@ -16,6 +16,7 @@ VOCE = json.load(open(os.path.join(ROOT, "config", "voce.json")))
 ap = argparse.ArgumentParser()
 ap.add_argument("--shard", type=int, default=0); ap.add_argument("--of", type=int, default=1)
 ap.add_argument("--tutti", action="store_true"); ap.add_argument("--json", action="store_true")
+ap.add_argument("--out", default="")
 ap.add_argument("slug", nargs="*")
 o = ap.parse_args()
 
@@ -58,6 +59,7 @@ for a in mine:
     pausa = np.zeros(int(24000 * 0.35), dtype=np.float32)
     wav = f"/tmp/{a['slug']}.wav"
     sf.write(wav, np.concatenate([x for p in pezzi for x in (p, pausa)]), 24000)
-    mp3 = os.path.join(AUD, a["slug"] + ".mp3")
+    dest = o.out or AUD; os.makedirs(dest, exist_ok=True)
+    mp3 = os.path.join(dest, a["slug"] + ".mp3")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-b:a", "48k", mp3], check=True)
     os.remove(wav); print("ok", a["slug"], durata(mp3), "s", flush=True)
