@@ -1,0 +1,7 @@
+{
+ "servizio": "ElevenLabs",
+ "voce": "Giuseppe - Narratore italiano",
+ "voice_id": "K5RXegHHeV35eBuCVxri",
+ "modello": "eleven_v4",
+ "note": "Il file finale di ogni articolo va in sito/audio/<slug>.mp3: il sito lo usa al posto della voce del dispositivo."
+}

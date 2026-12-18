@@ -164,5 +164,14 @@ for p in A:
                  "img": cov["f"] if cov else "", "iw": cov["w"] if cov else 0, "ih": cov["h"] if cov else 0,
                  "hi": hero["f"] if hero else "", "hw": hero["w"] if hero else 0, "hh": hero["h"] if hero else 0,
                  "u": d["canonical_url"], "cm": p.get("comment_count", 0), "h": h})
+# ---------- audio: se esiste sito/audio/<slug>.mp3 l'articolo usa quello ----------
+def durata(f):
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True)
+        return round(float(r.stdout.strip()))
+    except Exception: return 0
+for a in arts:
+    f = os.path.join(SITO, "audio", a["slug"] + ".mp3")
+    if os.path.exists(f): a["au"] = f"audio/{a['slug']}.mp3"; a["ad"] = durata(f)
 json.dump(arts, open(os.path.join(SITO, "articles.json"), "w"), ensure_ascii=False)
 print("sito/articles.json aggiornato")
