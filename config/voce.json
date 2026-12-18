@@ -1,7 +1,7 @@
 {
- "servizio": "ElevenLabs",
- "voce": "Giuseppe - Narratore italiano",
- "voice_id": "K5RXegHHeV35eBuCVxri",
- "modello": "eleven_v4",
- "note": "Il file finale di ogni articolo va in sito/audio/<slug>.mp3: il sito lo usa al posto della voce del dispositivo."
+ "servizio": "Kokoro (open source, gratis)",
+ "voce": "Nicola",
+ "voice_id": "im_nicola",
+ "velocita": 1.0,
+ "note": "Gli audio sono in sito/audio/<slug>.mp3. Per rifarli: GitHub > Actions > 'Genera audio' > Run workflow."
 }

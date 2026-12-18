@@ -1,4 +1,4 @@
-name: Genera audio (voce gratuita Piper)
+name: Genera audio (voce Nicola, gratis)
 
 on:
   workflow_dispatch:
@@ -7,39 +7,55 @@ on:
         description: "Slug degli articoli separati da spazio (vuoto = tutti quelli senza audio)"
         required: false
         default: ""
-      voce:
-        description: "Voce Piper (es. it_IT-paola-medium, it_IT-riccardo-x_low)"
-        required: false
-        default: "it_IT-paola-medium"
+      rifai_tutti:
+        description: "Rifai anche gli audio già esistenti"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
-concurrency:
-  group: aggiorna
-  cancel-in-progress: false
-
 jobs:
-  audio:
+  genera:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu torch kokoro soundfile beautifulsoup4
+      - run: python scripts/audio.py --shard ${{ matrix.shard }} --of 6 ${{ github.event.inputs.rifai_tutti == 'true' && '--tutti' || '' }} ${{ github.event.inputs.articoli }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-${{ matrix.shard }}
+          path: sito/audio/*.mp3
+          if-no-files-found: ignore
+          retention-days: 2
+
+  salva:
+    needs: genera
+    runs-on: ubuntu-latest
+    concurrency:
+      group: aggiorna
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: audio-*
+          path: sito/audio
+          merge-multiple: true
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: pip install piper-tts beautifulsoup4
-      - name: Scarica la voce
-        run: |
-          V="${{ github.event.inputs.voce }}"
-          L=$(echo "$V" | cut -d- -f1); N=$(echo "$V" | cut -d- -f2); Q=$(echo "$V" | cut -d- -f3)
-          B="https://huggingface.co/rhasspy/piper-voices/resolve/main/${L%%_*}/$L/$N/$Q/$V"
-          curl -sSfL -o voce.onnx "$B.onnx" && curl -sSfL -o voce.onnx.json "$B.onnx.json"
-      - run: python scripts/audio.py voce.onnx ${{ github.event.inputs.articoli }}
+      - run: python scripts/audio.py --json
       - name: Salva gli audio (Cloudflare pubblica da solo)
         run: |
           git config user.name "zonadombra-bot"
           git config user.email "bot@users.noreply.github.com"
           git add sito
-          git diff --cached --quiet || git commit -m "Audio generati con Piper"
-          git push
+          git diff --cached --quiet || git commit -m "Audio articoli (voce Nicola)"
+          git pull --rebase -q && git push
